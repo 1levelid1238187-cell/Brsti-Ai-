@@ -1,0 +1,46 @@
+<resources>
+    <string name="app_name">Brsti Ai</string>
+    <string name="notification_listener_label">Brsti Ai Notification Reader</string>
+    <string name="accessibility_service_label">Brsti Ai App &amp; Scroll Control</string>
+    <string name="accessibility_service_description">আপনার ভয়েস নির্দেশে যেকোনো অ্যাপের ভেতরে স্ক্রল ডাউন/আপ, ভিডিও এডিটিং অ্যাপ কন্ট্রোল, ব্যাক ও বাটন ক্লিক করার জন্য এই অপশনটি চালু করুন।</string>
+    <string name="voice_channel_name">Brsti Voice Assistant</string>
+    <string name="voice_channel_description">Shows when Brsti Ai microphone is actively listening or in wake-word standby</string>
+    <string name="screen_share_channel_name">Brsti Screen Share</string>
+    <string name="screen_share_channel_description">Shows when Brsti Ai is viewing your shared screen to talk and assist you</string>
+
+    <!-- Navigation & Screen Titles -->
+    <string name="cd_settings">Settings</string>
+    <string name="cd_smart_hub">স্মার্ট সিস্টেম</string>
+    <string name="cd_control_center">মোবাইল কন্ট্রোল সেন্টার</string>
+    <string name="cd_permissions">Permissions</string>
+    <string name="cd_vision">Photo &amp; Camera Vision</string>
+    <string name="cd_video_call">লাইভ ভিডিও কল</string>
+    <string name="cd_screen_share">স্ক্রিন শেয়ার চালু বা বন্ধ করুন</string>
+    <string name="cd_flip_camera">ক্যামেরা ঘোরান</string>
+    <string name="cd_end_video_call">ভিডিও কল শেষ করুন</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_mic_toggle">Toggle Microphone</string>
+    <string name="cd_wake_word_toggle">Toggle Hey Brsti Wake Word</string>
+    <string name="cd_brsti_avatar">Brsti Ai 3D Character</string>
+    <string name="cd_appearance_studio">বৃষ্টির চেহারা ও পোশাক স্টুডিও</string>
+    <string name="cd_send_prompt">Send voice or text prompt</string>
+    <string name="cd_close">Close</string>
+
+    <!-- Main Voice Stage -->
+    <string name="assistant_subtitle">তোমার কিউট বাংলা এআই সঙ্গী</string>
+    <string name="mic_on_label">২৪/৭ শুনছি</string>
+    <string name="mic_off_label">মিউট করা আছে</string>
+    <string name="wake_word_standby_label">বৃষ্টি ডাকের অপেক্ষায়</string>
+    <string name="sleep_label">ঘুমাচ্ছে</string>
+    <string name="type_fallback_hint">Brsti Ai se kuch bhi poochho...</string>
+    <string name="cd_floating_overlay">বৃষ্টি ফ্লোটিং ৩ডি ক্যারেক্টার</string>
+
+    <!-- Confirmation Dialogs -->
+    <string name="confirm_action_title">নিশ্চিত করুন</string>
+    <string name="confirm_button">নিশ্চিত করুন</string>
+    <string name="cancel_button">বাতিল</string>
+
+    <!-- Errors -->
+    <string name="error_mic_permission_required">বৃষ্টি কথা বলার জন্য মাইক্রোফোন পারমিশন দিন।</string>
+    <string name="error_network_unavailable">ইন্টারনেট সংযোগ নেই। সংযোগ ফিরলে আবার চালু হবে।</string>
+</resources>

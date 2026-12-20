@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brsti Ai — Pro License &amp; Companion Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">B</div>
+        <div>
+          <h1>Brsti Ai</h1>
+          <p>Personal AI Voice &amp; Device Companion</p>
+        </div>
+      </div>
+      <div class="row-gap">
+        <a class="btn-soft" href="/admin.html">Website Admin Panel</a>
+      </div>
+    </header>
+
+    <section class="neu-card hero">
+      <div class="hero-heart">💙</div>
+      <h2>Brsti Ai Pro Unlock Karo</h2>
+      <p>
+        Free mode-e protidin nirdishto somoy kotha bolte parbe, ar Pro license nile pabe unlimited voice talk,
+        PC ⇄ Phone link, ebong sob pro tools. Ek license = ek phone.
+      </p>
+      <div class="pill-row">
+        <span class="chip" id="liveFreeQuotaChip">Daily Free Limit: Loading…</span>
+        <span class="chip" id="livePriceChip">Pro Plan: Loading…</span>
+      </div>
+      <div id="customLinksRow" class="pill-row hidden" style="margin-top: 16px;"></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="neu-card">
+        <div class="section-label">Free vs Pro</div>
+        <h3 style="margin-bottom: 12px;">Plan Details</h3>
+        <ul style="line-height: 1.8; color: var(--text-slate); padding-left: 18px;">
+          <li><strong>Free Mode:</strong> <span id="freeDescText">Daily 15 min voice chat</span> (Admin Panel theke control hoy)</li>
+          <li><strong>Brsti Ai Pro:</strong> Unlimited voice chat &amp; AI calls</li>
+          <li><strong>PC ⇄ Phone Link:</strong> Pro license chara locked thake</li>
+          <li><strong>Own Gemini API Key:</strong> App setup-e tumar key encrypted thake</li>
+        </ul>
+      </section>
+
+      <section class="neu-card">
+        <div class="section-label">Device Transfer Portal</div>
+        <h3 style="margin-bottom: 10px;">License Check &amp; Unlink</h3>
+        <p style="font-size: 13px; color: var(--text-slate); margin-bottom: 14px;">
+          Phone bodol korcho? Tumar license key ekhane diye check ba unlink koro, tarpor notun phone-e activate koro.
+        </p>
+        <div class="row-gap" style="margin-bottom: 12px;">
+          <input id="lookupLicenseInput" class="neu-inset" placeholder="BRSTI-XXXX-XXXX-XXXX" />
+        </div>
+        <div class="row-gap">
+          <button id="lookupBtn" class="btn-primary" type="button">Check Status</button>
+          <button id="unlinkBtn" class="btn-soft" type="button">Unlink Phone</button>
+        </div>
+        <div id="portalStatus" class="status-msg hidden"></div>
+      </section>
+    </div>
+
+    <section class="neu-card">
+      <div class="section-label">PC ⇄ Phone Live Companion</div>
+      <h3 style="margin-bottom: 8px;">Connect PC Browser with Brsti Ai Phone</h3>
+      <p style="font-size: 13px; color: var(--text-slate); margin-bottom: 14px;">
+        App-er PC ⇄ Phone page-e dekha 6-character pairing code ekhane boshao — tarpor phone ar PC-er moddhe text ba link pathao.
+      </p>
+      <div class="row-gap" style="margin-bottom: 12px;">
+        <input id="pcPairCodeInput" class="neu-inset" style="max-width: 240px; text-transform: uppercase;" placeholder="6-char Pairing Code" />
+        <button id="pcConnectBtn" class="btn-primary" type="button">Connect Phone</button>
+      </div>
+      <div id="pcLinkStatus" class="status-msg hidden"></div>
+      <div id="pcRelayArea" class="hidden" style="margin-top: 14px;">
+        <div class="row-gap" style="margin-bottom: 10px;">
+          <input id="pcSendTextInput" class="neu-inset" placeholder="Type text note or https:// link to send to phone…" />
+          <button id="pcSendNoteBtn" class="btn-primary" type="button">Send to Phone</button>
+          <button id="pcRefreshBtn" class="btn-soft" type="button">Refresh</button>
+        </div>
+        <div id="pcNotesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

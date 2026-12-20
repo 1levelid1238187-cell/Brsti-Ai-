@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "AdminOwnerRecord": {
+      "title": "AdminOwnerRecord",
+      "description": "Permanent singleton lock binding the first installer/speaker as owner Admin with non-deletable voiceprint parameters.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "ownerDeviceLabel": { "type": "string" },
+        "ownerDeviceAnchor": { "type": "string" },
+        "ownerVoiceEnrolled": { "type": "boolean" },
+        "ownerVoiceVerifyEnabled": { "type": "boolean" },
+        "voicePitchMeanHz": { "type": "number" },
+        "voicePitchStdHz": { "type": "number" },
+        "voiceCentroidHz": { "type": "number" },
+        "voiceZcrMean": { "type": "number" },
+        "voiceMelBands": { "type": "array" },
+        "voiceEnrolledAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "ownerDeviceLabel",
+        "ownerDeviceAnchor",
+        "ownerVoiceEnrolled",
+        "ownerVoiceVerifyEnabled",
+        "voicePitchMeanHz",
+        "voicePitchStdHz",
+        "voiceCentroidHz",
+        "voiceZcrMean",
+        "voiceMelBands",
+        "voiceEnrolledAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminSecretConfig": {
+      "title": "AdminSecretConfig",
+      "description": "Admin-only secrets storage (temporary code + Admin Groq & ElevenLabs keys, inaccessible to regular users).",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "tempVerifyCode": { "type": "string" },
+        "groqApiKey": { "type": "string" },
+        "elevenLabsApiKey": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "tempVerifyCode", "updatedAt"]
+    },
+    "AdminAiTelemetry": {
+      "title": "AdminAiTelemetry",
+      "description": "Admin-only daily and monthly Groq & ElevenLabs request/token/character usage counters.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "dayKey": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "groqDailyRequests": { "type": "integer" },
+        "groqDailyTokens": { "type": "integer" },
+        "groqMonthlyRequests": { "type": "integer" },
+        "groqMonthlyTokens": { "type": "integer" },
+        "elevenLabsDailyChars": { "type": "integer" },
+        "elevenLabsMonthlyChars": { "type": "integer" },
+        "groqLastStatus": { "type": "string" },
+        "groqLastError": { "type": "string" },
+        "elevenLabsLastStatus": { "type": "string" },
+        "elevenLabsLastError": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "dayKey",
+        "monthKey",
+        "groqDailyRequests",
+        "groqDailyTokens",
+        "groqMonthlyRequests",
+        "groqMonthlyTokens",
+        "elevenLabsDailyChars",
+        "elevenLabsMonthlyChars",
+        "updatedAt"
+      ]
+    },
+    "AccessConfigPublic": {
+      "title": "AccessConfigPublic",
+      "description": "Non-secret access control, hashed temporary verification code, global AI/Voice selection (no API keys), and AI Call Guardian configuration.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "tempCodeEnabled": { "type": "boolean" },
+        "tempVerifyCodeHash": { "type": "string" },
+        "tempCodeExpiresAtMs": { "type": "integer" },
+        "allowUserVoiceTalk": { "type": "boolean" },
+        "allowUserAutoPaste": { "type": "boolean" },
+        "callGuardianEnabled": { "type": "boolean" },
+        "callAutoRejectEnabled": { "type": "boolean" },
+        "callEscalatePhrase": { "type": "string" },
+        "adminName": { "type": "string" },
+        "adminEmail": { "type": "string" },
+        "adminDevice": { "type": "string" },
+        "adminBio": { "type": "string" },
+        "serverShutdownEnabled": { "type": "boolean" },
+        "updatePopupEnabled": { "type": "boolean" },
+        "broadcastPopupTitle": { "type": "string" },
+        "broadcastPopupMessage": { "type": "string" },
+        "updateDownloadUrl": { "type": "string" },
+        "sharedGeminiApiKey": { "type": "string" },
+        "sharedGeminiKeyEnabled": { "type": "boolean" },
+        "selectedGeminiModel": { "type": "string" },
+        "rateLimitRpm": { "type": "integer" },
+        "dailyQuotaLimit": { "type": "integer" },
+        "offlineModeEnabled": { "type": "boolean" },
+        "globalVoiceVerifyEnabled": { "type": "boolean" },
+        "creatorName": { "type": "string" },
+        "creatorBio": { "type": "string" },
+        "callGuardianInitializedV2": { "type": "boolean" },
+        "groqEnabled": { "type": "boolean" },
+        "selectedGroqModel": { "type": "string" },
+        "elevenLabsEnabled": { "type": "boolean" },
+        "selectedElevenLabsVoiceId": { "type": "string" },
+        "selectedElevenLabsVoiceName": { "type": "string" },
+        "selectedElevenLabsVoicePreviewUrl": { "type": "string" },
+        "selectedVoiceLanguage": { "type": "string" },
+        "aiBackendProxyUrl": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "tempCodeEnabled",
+        "tempVerifyCodeHash",
+        "tempCodeExpiresAtMs",
+        "allowUserVoiceTalk",
+        "allowUserAutoPaste",
+        "callGuardianEnabled",
+        "callAutoRejectEnabled",
+        "callEscalatePhrase",
+        "updatedAt"
+      ]
+    },
+    "AppUserAccount": {
+      "title": "AppUserAccount",
+      "description": "Registered app user account displaying role badge (ADMIN or USER) and device model inside Admin Panel (without exposing Gmail).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "deviceId": { "type": "string" },
+        "isOnline": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["ADMIN", "USER"] },
+        "deviceModel": { "type": "string" },
+        "tempCodeUnlocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "role",
+        "deviceModel",
+        "tempCodeUnlocked",
+        "createdAt",
+        "lastActiveAt",
+        "updatedAt"
+      ]
+    },
+    "BannedDeviceRecord": {
+      "title": "BannedDeviceRecord",
+      "description": "Admin-managed or Naira auto-abuse hardware device ban blocking any Gmail account on the banned device.",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string" },
+        "deviceModel": { "type": "string" },
+        "bannedByUid": { "type": "string" },
+        "reason": { "type": "string" },
+        "autoAbuseBan": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "deviceId",
+        "deviceModel",
+        "bannedByUid",
+        "reason",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublishedWebsite": {
+      "title": "PublishedWebsite",
+      "description": "Published HTML website created inside Naira Code & Preview Studio and served live via Cloud Function.",
+      "type": "object",
+      "properties": {
+        "siteId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "title": { "type": "string" },
+        "html": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteId", "ownerUid", "title", "html", "createdAt", "updatedAt"]
+    },
+    "SubscriptionConfig": {
+      "title": "SubscriptionConfig",
+      "description": "Website Admin controlled daily free minutes, free-mode toggle, pricing copy, and companion website URL.",
+      "type": "object",
+      "properties": {
+        "freeDailyMinutes": { "type": "integer" },
+        "freeModeEnabled": { "type": "boolean" },
+        "licensePriceText": { "type": "string" },
+        "websiteUrl": { "type": "string" },
+        "pcLinkRequiresPro": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["freeDailyMinutes", "freeModeEnabled", "updatedAt"]
+    },
+    "LicenseRecord": {
+      "title": "LicenseRecord",
+      "description": "Pro subscription license key (1 license = 1 bound hardware device ID) managed via companion website & Admin Panel.",
+      "type": "object",
+      "properties": {
+        "licenseKey": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "REVOKED"] },
+        "planName": { "type": "string" },
+        "boundDeviceId": { "type": "string" },
+        "boundDeviceModel": { "type": "string" },
+        "activatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["licenseKey", "status", "planName", "createdAt", "updatedAt"]
+    },
+    "DeviceQuotaRecord": {
+      "title": "DeviceQuotaRecord",
+      "description": "Per-device daily voice usage seconds counter and subscription entitlement cache.",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "usedSecondsToday": { "type": "integer" },
+        "userName": { "type": "string" },
+        "deviceModel": { "type": "string" },
+        "isPro": { "type": "boolean" },
+        "licenseKey": { "type": "string" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceId", "dateKey", "usedSecondsToday", "isPro", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admin_meta/owner": {
+      "schema": { "$ref": "#/entities/AdminOwnerRecord" },
+      "description": "Permanent singleton lock for first-installer Admin and cloud-synced Owner Voiceprint."
+    },
+    "/admin_meta/secrets": {
+      "schema": { "$ref": "#/entities/AdminSecretConfig" },
+      "description": "Admin-only secrets (temp verify code + Admin Groq & ElevenLabs keys)."
+    },
+    "/admin_meta/telemetry": {
+      "schema": { "$ref": "#/entities/AdminAiTelemetry" },
+      "description": "Admin-only daily and monthly usage telemetry for Groq & ElevenLabs."
+    },
+    "/app_config/access": {
+      "schema": { "$ref": "#/entities/AccessConfigPublic" },
+      "description": "Shared feature flags, global ElevenLabs voice selection (no secret keys), call guardian policy, and SHA-256 temporary verification digest."
+    },
+    "/app_users/{userId}": {
+      "schema": { "$ref": "#/entities/AppUserAccount" },
+      "description": "Per-user registration and role document."
+    },
+    "/banned_devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/BannedDeviceRecord" },
+      "description": "Admin-managed banned device registry blocking all banned devices."
+    },
+    "/published_sites/{siteId}": {
+      "schema": { "$ref": "#/entities/PublishedWebsite" },
+      "description": "HTML websites generated in Code & Preview Studio and served publicly over HTTP."
+    },
+    "/subscription_config/settings": {
+      "schema": { "$ref": "#/entities/SubscriptionConfig" },
+      "description": "Global daily free minutes & Pro subscription settings controlled by Website Admin."
+    },
+    "/licenses/{licenseKey}": {
+      "schema": { "$ref": "#/entities/LicenseRecord" },
+      "description": "Server-managed Pro license keys with 1-device binding."
+    },
+    "/device_quotas/{deviceId}": {
+      "schema": { "$ref": "#/entities/DeviceQuotaRecord" },
+      "description": "Server-tracked daily free usage seconds per hardware device."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="captured_photos" path="brsti_photos/" />
+    <cache-path name="voice_notes" path="brsti_voice_notes/" />
+    <cache-path name="brsti_backups" path="brsti_backups/" />
+    <cache-path name="apk_projects" path="brsti_apk_projects/" />
+    <files-path name="edited_photos" path="brsti_edited_photos/" />
+</paths>

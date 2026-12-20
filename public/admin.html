@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brsti Ai — Website Admin Panel</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">B</div>
+        <div>
+          <h1>Brsti Ai Admin</h1>
+          <p>Subscription, Daily Free Quota &amp; License Control</p>
+        </div>
+      </div>
+      <div class="row-gap">
+        <a class="btn-soft" href="/index.html">Back to Website</a>
+        <button id="logoutAdminBtn" class="btn-soft hidden" type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- Admin Password Sign In Card -->
+    <section id="adminAuthCard" class="neu-card">
+      <div class="section-label">Protected Admin Access</div>
+      <h2 id="authHeading" style="margin-bottom: 8px;">Admin Password Sign In</h2>
+      <p id="authSubtitle" style="font-size: 14px; color: var(--text-slate); margin-bottom: 16px;">
+        Brsti Ai Website &amp; App Admin Panel open korte apnar Admin Password din.
+      </p>
+      <div class="row-gap" style="margin-bottom: 12px;">
+        <input id="adminPasscodeInput" type="password" class="neu-inset" placeholder="Enter Admin Password" />
+      </div>
+      <button id="adminAuthSubmitBtn" class="btn-primary" type="button">Unlock Admin Panel</button>
+      <div id="adminAuthMsg" class="status-msg hidden"></div>
+    </section>
+
+    <!-- Dashboard -->
+    <div id="adminDashboard" class="hidden">
+      <div class="grid-2">
+        <section class="neu-card">
+          <div class="section-label">Quota &amp; Website Control</div>
+          <h3 style="margin-bottom: 12px;">Daily Free Minutes &amp; Links</h3>
+          <p style="font-size: 13px; color: var(--text-slate); margin-bottom: 12px;">
+            Subscription chara user protidin koto minute kotha bolte parbe ebong app-er website/button link ekhan theke control koro.
+          </p>
+          <div class="pill-row" style="justify-content: flex-start; margin-bottom: 12px;">
+            <button class="chip preset-min" data-min="10" type="button">10 min</button>
+            <button class="chip preset-min" data-min="15" type="button">15 min</button>
+            <button class="chip preset-min" data-min="20" type="button">20 min</button>
+            <button class="chip preset-min" data-min="30" type="button">30 min</button>
+          </div>
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Daily Free Minutes</label>
+          <input id="cfgFreeMinutes" type="number" min="1" max="1440" class="neu-inset" style="margin-bottom: 12px;" />
+
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">License Price Text</label>
+          <input id="cfgPriceText" type="text" class="neu-inset" style="margin-bottom: 12px;" />
+
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Subscription Buy Website URL</label>
+          <div class="row-gap" style="margin-bottom: 12px; flex-wrap: nowrap;">
+            <input id="cfgWebsiteUrl" type="text" class="neu-inset" placeholder="https://..." style="flex: 1;" />
+            <button id="clearWebsiteUrlBtn" class="btn-danger" type="button">Delete</button>
+          </div>
+
+          <div class="row-gap" style="margin-bottom: 14px;">
+            <label class="chip" style="display:flex; align-items:center; gap:8px;">
+              <input id="cfgFreeEnabled" type="checkbox" checked />
+              Free Mode Active
+            </label>
+            <label class="chip" style="display:flex; align-items:center; gap:8px;">
+              <input id="cfgPcLock" type="checkbox" checked />
+              PC Link Pro Only
+            </label>
+          </div>
+
+          <div class="section-label" style="margin-top: 8px;">Premium-Locked App Features (Pro / Admin Only)</div>
+          <div id="premiumLocksRow" class="row-gap" style="margin-bottom: 14px; flex-wrap: wrap;">
+            <label class="chip" style="display:flex; align-items:center; gap:6px;"><input type="checkbox" class="prem-lock-cb" value="ai_tools" /> AI Tools</label>
+            <label class="chip" style="display:flex; align-items:center; gap:6px;"><input type="checkbox" class="prem-lock-cb" value="browser" /> AI Browser</label>
+            <label class="chip" style="display:flex; align-items:center; gap:6px;"><input type="checkbox" class="prem-lock-cb" value="video_call" /> Video Call</label>
+            <label class="chip" style="display:flex; align-items:center; gap:6px;"><input type="checkbox" class="prem-lock-cb" value="screen_share" /> Screen Share</label>
+            <label class="chip" style="display:flex; align-items:center; gap:6px;"><input type="checkbox" class="prem-lock-cb" value="photo_edit" /> Photo Studio</label>
+            <label class="chip" style="display:flex; align-items:center; gap:6px;"><input type="checkbox" class="prem-lock-cb" value="voice_talk" /> Unlimited Voice</label>
+          </div>
+
+          <div class="section-label" style="margin-top: 8px;">Dynamic Action Button Links</div>
+          <div id="customLinksContainer" style="display:flex; flex-direction:column; gap:8px; margin-bottom: 10px;"></div>
+          <button id="addCustomLinkBtn" class="btn-soft" type="button" style="margin-bottom: 14px;">+ Add Button Link</button>
+
+          <div class="section-label" style="margin-top: 8px;">Broadcast &amp; App Update Popup</div>
+          <div class="row-gap" style="margin-bottom: 10px;">
+            <label class="chip" style="display:flex; align-items:center; gap:8px;">
+              <input id="cfgServerShutdown" type="checkbox" />
+              Server Maintenance Mode
+            </label>
+            <label class="chip" style="display:flex; align-items:center; gap:8px;">
+              <input id="cfgUpdatePopup" type="checkbox" />
+              Show Update Popup
+            </label>
+          </div>
+          <input id="cfgPopupTitle" type="text" class="neu-inset" placeholder="Popup Title" style="margin-bottom: 8px;" />
+          <input id="cfgPopupMsg" type="text" class="neu-inset" placeholder="Popup Message" style="margin-bottom: 8px;" />
+          <input id="cfgUpdateUrl" type="text" class="neu-inset" placeholder="Update Download URL (https://…)" style="margin-bottom: 14px;" />
+
+          <button id="saveConfigBtn" class="btn-primary" type="button">Save All Portal &amp; App Settings</button>
+          <div id="cfgStatusMsg" class="status-msg hidden"></div>
+        </section>
+
+        <section class="neu-card">
+          <div class="section-label">Pro Subscriptions</div>
+          <h3 style="margin-bottom: 12px;">Generate License Keys</h3>
+          <p style="font-size: 13px; color: var(--text-slate); margin-bottom: 12px;">
+            Notun Pro license key generate koro — customer app-er License page-e ei key bosale unlimited unlock hobe.
+          </p>
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Plan Name</label>
+          <input id="genPlanName" type="text" class="neu-inset" value="Brsti Ai Pro Lifetime" style="margin-bottom: 12px;" />
+
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Key Count (1 - 20)</label>
+          <input id="genCount" type="number" min="1" max="20" value="1" class="neu-inset" style="margin-bottom: 14px;" />
+
+          <button id="genLicensesBtn" class="btn-primary" type="button">Generate Keys</button>
+          <div id="genResultMsg" class="status-msg hidden"></div>
+
+          <hr style="margin: 22px 0; border: none; border-top: 1px solid rgba(91,107,140,0.18);" />
+
+          <div class="section-label">Hidden Admin Identity (Private)</div>
+          <h3 style="margin-bottom: 10px;">Admin Personal Details</h3>
+          <input id="admName" type="text" class="neu-inset" placeholder="Admin Name" style="margin-bottom: 8px;" />
+          <input id="admEmail" type="email" class="neu-inset" placeholder="Admin Email (Private)" style="margin-bottom: 8px;" />
+          <input id="admDevice" type="text" class="neu-inset" placeholder="Admin Device Label" style="margin-bottom: 8px;" />
+          <input id="admBio" type="text" class="neu-inset" placeholder="Admin Personal Bio / Notes" style="margin-bottom: 8px;" />
+          <input id="admCreatorName" type="text" class="neu-inset" placeholder="Creator Name (for AI Identity)" style="margin-bottom: 8px;" />
+          <input id="admCreatorBio" type="text" class="neu-inset" placeholder="Creator Bio" style="margin-bottom: 12px;" />
+          <button id="saveAdminProfileBtn" class="btn-soft" type="button">Save Admin Details</button>
+          <div id="admProfileStatusMsg" class="status-msg hidden"></div>
+
+          <hr style="margin: 22px 0; border: none; border-top: 1px solid rgba(91,107,140,0.18);" />
+
+          <div class="section-label">Security</div>
+          <h3 style="margin-bottom: 10px;">Change Admin Password</h3>
+          <input id="curPassInput" type="password" class="neu-inset" placeholder="Current Password" style="margin-bottom: 8px;" />
+          <input id="newPassInput" type="password" class="neu-inset" placeholder="New Password (min 6 chars)" style="margin-bottom: 12px;" />
+          <button id="changePassBtn" class="btn-soft" type="button">Update Password</button>
+          <div id="changePassMsg" class="status-msg hidden"></div>
+        </section>
+      </div>
+
+      <section class="neu-card">
+        <div class="row-gap" style="justify-content: space-between; margin-bottom: 12px;">
+          <div>
+            <div class="section-label">Issued Keys</div>
+            <h3>Licenses &amp; Device Bindings</h3>
+          </div>
+          <button id="refreshDashBtn" class="btn-soft" type="button">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>License Key</th>
+                <th>Plan</th>
+                <th>Status</th>
+                <th>Bound Phone</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="licensesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="neu-card">
+        <div class="section-label">Live Telemetry</div>
+        <h3 style="margin-bottom: 12px;">Active App Devices &amp; Daily Usage</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>User &amp; Status</th>
+                <th>Phone</th>
+                <th>Date</th>
+                <th>Used Today</th>
+                <th>Tier</th>
+                <th>Admin Controls</th>
+              </tr>
+            </thead>
+            <tbody id="devicesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="neu-card">
+        <div class="section-label">Admin Only • Google Live Hosting</div>
+        <h3 style="margin-bottom: 10px;">Publish Live Website (Google / Firebase Link)</h3>
+        <p style="font-size: 13px; color: var(--text-slate); margin-bottom: 12px;">
+          Admin ekhan theke kono HTML webpage baniye ba paste kore direct Google/Firebase live link publish korte parbe.
+        </p>
+        <div class="row-gap" style="margin-bottom: 8px;">
+          <input id="siteTitleInput" type="text" class="neu-inset" placeholder="Site Title (e.g. Brsti Portfolio)" style="flex: 1;" />
+          <input id="siteSlugInput" type="text" class="neu-inset" placeholder="Custom Slug (optional, e.g. my-shop)" style="flex: 1;" />
+        </div>
+        <textarea id="siteHtmlInput" rows="5" class="neu-inset" placeholder="<!DOCTYPE html><html>...</html>" style="margin-bottom: 10px; font-family: monospace;"></textarea>
+        <div class="row-gap" style="margin-bottom: 12px;">
+          <button id="publishSiteBtn" class="btn-primary" type="button">Publish Live Site</button>
+          <button id="refreshSitesBtn" class="btn-soft" type="button">Refresh Sites</button>
+        </div>
+        <div id="sitePublishMsg" class="status-msg hidden"></div>
+        <div id="hostedSitesList" style="display:flex; flex-direction:column; gap:8px; margin-top: 10px;"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "naira-ai-secret-proxy",
+  "version": "1.0.0",
+  "description": "Secure Firebase Cloud Functions v2 Secret Manager proxy for Groq AI and ElevenLabs Voice",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.3.2"
+  }
+}

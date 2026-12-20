@@ -1,0 +1,39 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-android-brstiai-7e5e5437-4baf-46d0-a3dd-7bd34547fedd",
+      "rules": "firestore.rules"
+    }
+  ],
+  "functions": {
+    "source": "functions"
+  },
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "assets/aistudio/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "function": "nairaAiProxy"
+      },
+      {
+        "source": "/site/**",
+        "function": "nairaAiProxy"
+      }
+    ]
+  },
+  "emulators": {
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8085
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
+}

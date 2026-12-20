@@ -1,0 +1,440 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Default-deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admin_meta/owner) &&
+        get(/databases/$(database)/documents/admin_meta/owner).data.ownerUid == request.auth.uid;
+    }
+
+    // --- VALIDATION HELPERS ---
+    function isValidAdminOwner(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.ownerDeviceLabel is string && data.ownerDeviceLabel.size() >= 1 && data.ownerDeviceLabel.size() <= 80 &&
+        data.ownerDeviceAnchor is string && data.ownerDeviceAnchor.size() >= 1 && data.ownerDeviceAnchor.size() <= 128 &&
+        data.ownerVoiceEnrolled is bool &&
+        data.ownerVoiceVerifyEnabled is bool &&
+        data.voicePitchMeanHz is number && data.voicePitchMeanHz >= 0 && data.voicePitchMeanHz <= 1000 &&
+        data.voicePitchStdHz is number && data.voicePitchStdHz >= 0 && data.voicePitchStdHz <= 500 &&
+        data.voiceCentroidHz is number && data.voiceCentroidHz >= 0 && data.voiceCentroidHz <= 12000 &&
+        data.voiceZcrMean is number && data.voiceZcrMean >= 0 && data.voiceZcrMean <= 1 &&
+        data.voiceMelBands is list && data.voiceMelBands.size() <= 24 &&
+        (data.voiceMelBands.size() == 0 || data.voiceMelBands[0] is number) &&
+        data.voiceEnrolledAtMs is int && data.voiceEnrolledAtMs >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdminSecret(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.tempVerifyCode is string && data.tempVerifyCode.size() <= 32 &&
+        (!('groqApiKey' in data) || (data.groqApiKey is string && data.groqApiKey.size() <= 240)) &&
+        (!('elevenLabsApiKey' in data) || (data.elevenLabsApiKey is string && data.elevenLabsApiKey.size() <= 240)) &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdminTelemetry(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.dayKey is string && data.dayKey.size() <= 16 &&
+        data.monthKey is string && data.monthKey.size() <= 12 &&
+        data.groqDailyRequests is int && data.groqDailyRequests >= 0 &&
+        data.groqDailyTokens is int && data.groqDailyTokens >= 0 &&
+        data.groqMonthlyRequests is int && data.groqMonthlyRequests >= 0 &&
+        data.groqMonthlyTokens is int && data.groqMonthlyTokens >= 0 &&
+        data.elevenLabsDailyChars is int && data.elevenLabsDailyChars >= 0 &&
+        data.elevenLabsMonthlyChars is int && data.elevenLabsMonthlyChars >= 0 &&
+        (!('groqLastStatus' in data) || (data.groqLastStatus is string && data.groqLastStatus.size() <= 40)) &&
+        (!('groqLastError' in data) || (data.groqLastError is string && data.groqLastError.size() <= 400)) &&
+        (!('elevenLabsLastStatus' in data) || (data.elevenLabsLastStatus is string && data.elevenLabsLastStatus.size() <= 40)) &&
+        (!('elevenLabsLastError' in data) || (data.elevenLabsLastError is string && data.elevenLabsLastError.size() <= 400)) &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAccessConfig(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.tempCodeEnabled is bool &&
+        data.tempVerifyCodeHash is string && data.tempVerifyCodeHash.size() <= 128 &&
+        data.tempCodeExpiresAtMs is int && data.tempCodeExpiresAtMs >= 0 &&
+        data.allowUserVoiceTalk is bool &&
+        data.allowUserAutoPaste is bool &&
+        data.callGuardianEnabled is bool &&
+        data.callAutoRejectEnabled is bool &&
+        data.callEscalatePhrase is string && data.callEscalatePhrase.size() >= 1 && data.callEscalatePhrase.size() <= 120 &&
+        (!('adminName' in data) || (data.adminName is string && data.adminName.size() <= 80)) &&
+        (!('adminEmail' in data) || (data.adminEmail is string && data.adminEmail.size() <= 120)) &&
+        (!('adminDevice' in data) || (data.adminDevice is string && data.adminDevice.size() <= 80)) &&
+        (!('adminBio' in data) || (data.adminBio is string && data.adminBio.size() <= 400)) &&
+        (!('serverShutdownEnabled' in data) || data.serverShutdownEnabled is bool) &&
+        (!('updatePopupEnabled' in data) || data.updatePopupEnabled is bool) &&
+        (!('broadcastPopupTitle' in data) || (data.broadcastPopupTitle is string && data.broadcastPopupTitle.size() <= 100)) &&
+        (!('broadcastPopupMessage' in data) || (data.broadcastPopupMessage is string && data.broadcastPopupMessage.size() <= 400)) &&
+        (!('updateDownloadUrl' in data) || (data.updateDownloadUrl is string && data.updateDownloadUrl.size() <= 500)) &&
+        (!('sharedGeminiApiKey' in data) || (data.sharedGeminiApiKey is string && data.sharedGeminiApiKey.size() <= 160)) &&
+        (!('sharedGeminiKeyEnabled' in data) || data.sharedGeminiKeyEnabled is bool) &&
+        (!('selectedGeminiModel' in data) || (data.selectedGeminiModel is string && data.selectedGeminiModel.size() >= 1 && data.selectedGeminiModel.size() <= 64)) &&
+        (!('rateLimitRpm' in data) || (data.rateLimitRpm is int && data.rateLimitRpm >= 1 && data.rateLimitRpm <= 120)) &&
+        (!('dailyQuotaLimit' in data) || (data.dailyQuotaLimit is int && data.dailyQuotaLimit >= 10 && data.dailyQuotaLimit <= 50000)) &&
+        (!('offlineModeEnabled' in data) || data.offlineModeEnabled is bool) &&
+        (!('globalVoiceVerifyEnabled' in data) || data.globalVoiceVerifyEnabled is bool) &&
+        (!('creatorName' in data) || (data.creatorName is string && data.creatorName.size() <= 80)) &&
+        (!('creatorBio' in data) || (data.creatorBio is string && data.creatorBio.size() <= 400)) &&
+        (!('callGuardianInitializedV2' in data) || data.callGuardianInitializedV2 is bool) &&
+        (!('groqEnabled' in data) || data.groqEnabled is bool) &&
+        (!('selectedGroqModel' in data) || (data.selectedGroqModel is string && data.selectedGroqModel.size() >= 1 && data.selectedGroqModel.size() <= 100)) &&
+        (!('elevenLabsEnabled' in data) || data.elevenLabsEnabled is bool) &&
+        (!('selectedElevenLabsVoiceId' in data) || (data.selectedElevenLabsVoiceId is string && data.selectedElevenLabsVoiceId.size() <= 100)) &&
+        (!('selectedElevenLabsVoiceName' in data) || (data.selectedElevenLabsVoiceName is string && data.selectedElevenLabsVoiceName.size() <= 120)) &&
+        (!('selectedElevenLabsVoicePreviewUrl' in data) || (data.selectedElevenLabsVoicePreviewUrl is string && data.selectedElevenLabsVoicePreviewUrl.size() <= 400)) &&
+        (!('selectedVoiceLanguage' in data) || (data.selectedVoiceLanguage is string && data.selectedVoiceLanguage.size() <= 24)) &&
+        (!('aiBackendProxyUrl' in data) || (data.aiBackendProxyUrl is string && data.aiBackendProxyUrl.size() <= 400)) &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAppUser(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+        (!('deviceId' in data) || (data.deviceId is string && data.deviceId.size() <= 64)) &&
+        (!('isOnline' in data) || data.isOnline is bool) &&
+        data.role in ['ADMIN', 'USER'] &&
+        data.deviceModel is string && data.deviceModel.size() >= 1 && data.deviceModel.size() <= 80 &&
+        data.tempCodeUnlocked is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.lastActiveAt is timestamp && data.lastActiveAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPublishedSite(data) {
+      return data.siteId is string && data.siteId.size() >= 4 && data.siteId.size() <= 128 &&
+        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.html is string && data.html.size() >= 1 && data.html.size() <= 350000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBannedDevice(data) {
+      return data.deviceId is string && data.deviceId.size() >= 1 && data.deviceId.size() <= 64 &&
+        data.deviceModel is string && data.deviceModel.size() >= 1 && data.deviceModel.size() <= 80 &&
+        data.bannedByUid is string && data.bannedByUid.size() >= 1 && data.bannedByUid.size() <= 128 &&
+        data.reason is string && data.reason.size() <= 240 &&
+        (!('autoAbuseBan' in data) || data.autoAbuseBan is bool) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- COLLECTION RULES ---
+
+    // Permanent first-installer Admin lock + non-deletable cloud Voiceprint
+    match /admin_meta/owner {
+      allow get: if isSignedIn() && (resource == null || resource.data.ownerUid == request.auth.uid);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+        isValidAdminOwner(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().keys().hasAll([
+          'ownerUid', 'ownerDeviceLabel', 'ownerDeviceAnchor',
+          'ownerVoiceEnrolled', 'ownerVoiceVerifyEnabled',
+          'voicePitchMeanHz', 'voicePitchStdHz', 'voiceCentroidHz',
+          'voiceZcrMean', 'voiceMelBands', 'voiceEnrolledAtMs',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerUid', 'ownerDeviceLabel', 'ownerDeviceAnchor',
+          'ownerVoiceEnrolled', 'ownerVoiceVerifyEnabled',
+          'voicePitchMeanHz', 'voicePitchStdHz', 'voiceCentroidHz',
+          'voiceZcrMean', 'voiceMelBands', 'voiceEnrolledAtMs',
+          'createdAt', 'updatedAt'
+        ]) &&
+        !exists(/databases/$(database)/documents/admin_meta/owner);
+
+      allow update: if isAdmin() &&
+        isValidAdminOwner(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerDeviceLabel', 'ownerDeviceAnchor',
+          'ownerVoiceEnrolled', 'ownerVoiceVerifyEnabled',
+          'voicePitchMeanHz', 'voicePitchStdHz', 'voiceCentroidHz',
+          'voiceZcrMean', 'voiceMelBands', 'voiceEnrolledAtMs',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Admin-only secrets (plaintext temp code + Admin Groq & ElevenLabs keys; NEVER readable by regular users)
+    match /admin_meta/secrets {
+      allow get: if isAdmin();
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        isValidAdminSecret(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().keys().hasAll(['ownerUid', 'tempVerifyCode', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerUid', 'tempVerifyCode', 'groqApiKey', 'elevenLabsApiKey', 'updatedAt']);
+
+      allow update: if isAdmin() &&
+        isValidAdminSecret(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'tempVerifyCode', 'groqApiKey', 'elevenLabsApiKey', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Admin-only persistent AI & Voice daily/monthly telemetry (strictly inaccessible to regular users)
+    match /admin_meta/telemetry {
+      allow get: if isAdmin();
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        isValidAdminTelemetry(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().keys().hasAll([
+          'ownerUid', 'dayKey', 'monthKey',
+          'groqDailyRequests', 'groqDailyTokens',
+          'groqMonthlyRequests', 'groqMonthlyTokens',
+          'elevenLabsDailyChars', 'elevenLabsMonthlyChars',
+          'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerUid', 'dayKey', 'monthKey',
+          'groqDailyRequests', 'groqDailyTokens',
+          'groqMonthlyRequests', 'groqMonthlyTokens',
+          'elevenLabsDailyChars', 'elevenLabsMonthlyChars',
+          'groqLastStatus', 'groqLastError',
+          'elevenLabsLastStatus', 'elevenLabsLastError',
+          'updatedAt'
+        ]);
+
+      allow update: if isAdmin() &&
+        isValidAdminTelemetry(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'dayKey', 'monthKey',
+          'groqDailyRequests', 'groqDailyTokens',
+          'groqMonthlyRequests', 'groqMonthlyTokens',
+          'elevenLabsDailyChars', 'elevenLabsMonthlyChars',
+          'groqLastStatus', 'groqLastError',
+          'elevenLabsLastStatus', 'elevenLabsLastError',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Access control config & global non-secret AI/Voice selection (readable by signed-in users, writable ONLY by Admin)
+    match /app_config/access {
+      allow get: if isSignedIn();
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        isValidAccessConfig(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().keys().hasAll([
+          'ownerUid', 'tempCodeEnabled', 'tempVerifyCodeHash', 'tempCodeExpiresAtMs',
+          'allowUserVoiceTalk', 'allowUserAutoPaste',
+          'callGuardianEnabled', 'callAutoRejectEnabled', 'callEscalatePhrase',
+          'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerUid', 'tempCodeEnabled', 'tempVerifyCodeHash', 'tempCodeExpiresAtMs',
+          'allowUserVoiceTalk', 'allowUserAutoPaste',
+          'callGuardianEnabled', 'callAutoRejectEnabled', 'callEscalatePhrase',
+          'adminName', 'adminEmail', 'adminDevice', 'adminBio',
+          'serverShutdownEnabled', 'updatePopupEnabled',
+          'broadcastPopupTitle', 'broadcastPopupMessage', 'updateDownloadUrl',
+          'sharedGeminiApiKey', 'sharedGeminiKeyEnabled',
+          'selectedGeminiModel', 'rateLimitRpm', 'dailyQuotaLimit',
+          'offlineModeEnabled', 'globalVoiceVerifyEnabled',
+          'creatorName', 'creatorBio',
+          'callGuardianInitializedV2',
+          'groqEnabled', 'selectedGroqModel',
+          'elevenLabsEnabled', 'selectedElevenLabsVoiceId',
+          'selectedElevenLabsVoiceName', 'selectedElevenLabsVoicePreviewUrl',
+          'selectedVoiceLanguage', 'aiBackendProxyUrl',
+          'updatedAt'
+        ]);
+
+      allow update: if isAdmin() &&
+        isValidAccessConfig(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'tempCodeEnabled', 'tempVerifyCodeHash', 'tempCodeExpiresAtMs',
+          'allowUserVoiceTalk', 'allowUserAutoPaste',
+          'callGuardianEnabled', 'callAutoRejectEnabled', 'callEscalatePhrase',
+          'adminName', 'adminEmail', 'adminDevice', 'adminBio',
+          'serverShutdownEnabled', 'updatePopupEnabled',
+          'broadcastPopupTitle', 'broadcastPopupMessage', 'updateDownloadUrl',
+          'sharedGeminiApiKey', 'sharedGeminiKeyEnabled',
+          'selectedGeminiModel', 'rateLimitRpm', 'dailyQuotaLimit',
+          'offlineModeEnabled', 'globalVoiceVerifyEnabled',
+          'creatorName', 'creatorBio',
+          'callGuardianInitializedV2',
+          'groqEnabled', 'selectedGroqModel',
+          'elevenLabsEnabled', 'selectedElevenLabsVoiceId',
+          'selectedElevenLabsVoiceName', 'selectedElevenLabsVoicePreviewUrl',
+          'selectedVoiceLanguage', 'aiBackendProxyUrl',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Registered app users directory (self-read only for regular users; full list strictly Admin-only)
+    match /app_users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidAppUser(incoming()) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'role', 'deviceModel',
+          'tempCodeUnlocked', 'createdAt', 'lastActiveAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'email', 'deviceId', 'isOnline', 'role', 'deviceModel',
+          'tempCodeUnlocked', 'createdAt', 'lastActiveAt', 'updatedAt'
+        ]) &&
+        (incoming().role == 'USER' || (incoming().role == 'ADMIN' && isAdmin()));
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidAppUser(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'email', 'deviceId', 'isOnline', 'deviceModel', 'tempCodeUnlocked', 'lastActiveAt', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // Banned devices registry (any signed-in user can check own deviceId or record autoAbuseBan on own device; only Admin can list, update, manual-ban, or unban)
+    match /banned_devices/{deviceId} {
+      allow get: if isSignedIn() && isValidId(deviceId);
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(deviceId) &&
+        isValidBannedDevice(incoming()) &&
+        incoming().deviceId == deviceId &&
+        incoming().bannedByUid == request.auth.uid &&
+        incoming().keys().hasAll([
+          'deviceId', 'deviceModel', 'bannedByUid', 'reason', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'deviceId', 'deviceModel', 'bannedByUid', 'reason', 'autoAbuseBan', 'createdAt', 'updatedAt'
+        ]) &&
+        (
+          isAdmin() ||
+          (
+            incoming().autoAbuseBan == true &&
+            (
+              !exists(/databases/$(database)/documents/app_users/$(request.auth.uid)) ||
+              !('deviceId' in get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data) ||
+              get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data.deviceId == deviceId ||
+              deviceId == ('uid_' + request.auth.uid)
+            )
+          )
+        );
+
+      allow update: if isAdmin() &&
+        isValidId(deviceId) &&
+        isValidBannedDevice(incoming()) &&
+        incoming().deviceId == existing().deviceId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'deviceModel', 'reason', 'bannedByUid', 'autoAbuseBan', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(deviceId);
+    }
+
+    // Published HTML websites from Code Studio (readable via Cloud Function /site/:siteId; owner/Admin controlled in Firestore)
+    match /published_sites/{siteId} {
+      allow get: if isSignedIn() && isValidId(siteId);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.ownerUid == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+        isValidId(siteId) &&
+        isValidPublishedSite(incoming()) &&
+        incoming().siteId == siteId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().keys().hasAll(['siteId', 'ownerUid', 'title', 'html', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['siteId', 'ownerUid', 'title', 'html', 'createdAt', 'updatedAt']);
+
+      allow update: if isSignedIn() &&
+        isValidId(siteId) &&
+        isValidPublishedSite(incoming()) &&
+        (existing().ownerUid == request.auth.uid || isAdmin()) &&
+        incoming().siteId == existing().siteId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'html', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(siteId) && (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // Subscription config, licenses, device quotas & web admin auth: strictly managed by Cloud Function Admin SDK
+    match /subscription_config/{docId} {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+
+    match /licenses/{licenseKey} {
+      allow read, write: if false;
+    }
+
+    match /device_quotas/{deviceId} {
+      allow read, write: if false;
+    }
+
+    match /admin_meta/profile {
+      allow read, write: if false;
+    }
+
+    match /pc_links/{deviceId} {
+      allow read, write: if false;
+    }
+
+    match /web_admin_config/{docId} {
+      allow read, write: if false;
+    }
+  }
+}
